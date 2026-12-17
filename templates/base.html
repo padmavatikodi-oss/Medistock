@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#092c50" />
+  <title>{% block title %}MediStock{% endblock %} | Medical Inventory Management</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css', v='medistock-color-20261217') }}" />
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body class="{% if request.endpoint in ('main.login', 'main.register') %}auth-page{% else %}workspace-page{% if request.endpoint == 'main.dashboard' %} dashboard-page{% endif %}{% endif %}">
+  {% if current_user and request.endpoint not in ('main.login', 'main.register') %}
+  <div class="app-shell">
+    <aside class="sidebar" id="app-sidebar" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('main.dashboard') }}">
+        <span class="brand-mark" aria-hidden="true"><span>+</span></span>
+        <span class="brand-copy"><strong>MediStock</strong><small>CARE INVENTORY</small></span>
+      </a>
+
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="side-nav">
+        <a href="{{ url_for('main.dashboard') }}" class="side-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}"><span class="nav-icon">▦</span><span>Dashboard</span></a>
+        <a href="{{ url_for('main.medicines') }}" class="side-link {% if request.endpoint in ('main.medicines', 'main.edit_medicine') %}active{% endif %}"><span class="nav-icon">▤</span><span>Medicine Inventory</span></a>
+        {% if current_user.role in ('admin', 'pharmacist') %}
+        <a href="{{ url_for('main.create_medicine') }}" class="side-link {% if request.endpoint == 'main.create_medicine' %}active{% endif %}"><span class="nav-icon">＋</span><span>Add Medicine</span></a>
+        {% endif %}
+        <a href="{{ url_for('main.alerts') }}" class="side-link {% if request.endpoint == 'main.alerts' %}active{% endif %}"><span class="nav-icon">♧</span><span>Low Stock Alerts</span></a>
+        <a href="{{ url_for('main.medicines', status='expiring') }}" class="side-link {% if request.endpoint == 'main.medicines' and request.args.get('status') == 'expiring' %}active{% endif %}"><span class="nav-icon">◷</span><span>Expiry Alerts</span></a>
+        <a href="{{ url_for('main.reports') }}" class="side-link {% if request.endpoint in ('main.reports', 'main.export_report') %}active{% endif %}"><span class="nav-icon">▥</span><span>Reports</span></a>
+        {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('main.manage_users') }}" class="side-link {% if request.endpoint == 'main.manage_users' %}active{% endif %}"><span class="nav-icon">♙</span><span>User Roles</span></a>
+        {% endif %}
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-help">
+        <span class="help-icon" aria-hidden="true">✚</span>
+        <strong>Inventory, in good health.</strong>
+        <span>Keep essential medicines ready for every patient.</span>
+      </div>
+      <a href="{{ url_for('main.profile') }}" class="side-link {% if request.endpoint == 'main.profile' %}active{% endif %}"><span class="nav-icon">◉</span><span>My Profile</span></a>
+      <form action="{{ url_for('main.logout') }}" method="post" class="sidebar-logout">
+        <button class="side-link" type="submit"><span class="nav-icon">↪</span><span>Sign Out</span></button>
+      </form>
+      <div class="sidebar-foot">MediStock <span>•</span> {{ storage_backend_name }}</div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <button type="button" class="mobile-menu" aria-label="Open navigation" aria-controls="app-sidebar" aria-expanded="false" data-menu-toggle><span></span><span></span><span></span></button>
+        <form class="global-search" method="get" action="{{ url_for('main.medicines') }}" role="search">
+          <span aria-hidden="true">⌕</span>
+          <input type="search" name="q" placeholder="Search medicines, batches…" aria-label="Search medicines and batches" />
+          <kbd>Enter</kbd>
+        </form>
+        <div class="topbar-right">
+          <a href="{{ url_for('main.alerts') }}" class="top-icon" aria-label="Open alerts">♧</a>
+          <a href="{{ url_for('main.profile') }}" class="account-chip" aria-label="Open profile">
+            <span class="avatar">{{ (current_user.full_name or current_user.username)[0]|upper }}</span>
+            <span class="account-copy"><strong>{{ current_user.full_name }}</strong><small>{{ current_user.role|title }}</small></span>
+            <span class="chevron">⌄</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="content-area">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}<div class="flash-list" aria-live="polite">{% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+        {% endwith %}
+  {% else %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}<div class="auth-flashes" aria-live="polite">{% for category, message in messages %}<div class="alert alert-{{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+    {% endwith %}
+    <main class="auth-main">
+  {% endif %}
+        {% block content %}{% endblock %}
+      </main>
+  {% if current_user and request.endpoint not in ('main.login', 'main.register') %}
+      <footer class="app-footer"><span>MediStock <span aria-hidden="true">•</span> Smart inventory, healthier care</span><span>Storage: {{ storage_backend_name }} <i class="status-dot"></i> {{ 'Email alerts on' if sns_enabled else 'Local alert log' }}</span></footer>
+    </div>
+  </div>
+
+  <dialog class="profile-dialog" id="profile-dialog" aria-labelledby="profile-title">
+    <div class="dialog-head"><span class="avatar avatar-large">{{ (current_user.full_name or current_user.username)[0]|upper }}</span><button type="button" class="dialog-close" aria-label="Close profile" data-profile-close>×</button></div>
+    <h2 id="profile-title">{{ current_user.full_name }}</h2>
+    <p class="muted">Your MediStock account</p>
+    <dl class="profile-details"><div><dt>Username</dt><dd>{{ current_user.username }}</dd></div><div><dt>Email</dt><dd>{{ current_user.email or 'Not provided' }}</dd></div><div><dt>Role</dt><dd><span class="badge badge-info">{{ current_user.role }}</span></dd></div><div><dt>Member since</dt><dd>{{ current_user.created_at[:10] if current_user.created_at else '—' }}</dd></div></dl>
+    <a href="{{ url_for('main.profile') }}" class="btn btn-primary profile-edit-link">Edit profile</a>
+    <form action="{{ url_for('main.logout') }}" method="post"><button type="submit" class="btn btn-quiet-danger">Sign out of MediStock</button></form>
+  </dialog>
+  {% else %}
+    <footer class="auth-footer-global">MediStock <span>•</span> Smart Inventory, Healthy Tomorrow</footer>
+  {% endif %}
+</body>
+</html>

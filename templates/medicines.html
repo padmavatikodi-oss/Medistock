@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Medicine Inventory{% endblock %}
+
+{% block content %}
+<div class="page-heading-row"><div><span class="eyebrow eyebrow-dark">MEDICINE MANAGEMENT</span><h1>Medicine Inventory</h1><p class="page-subtitle">Browse batches, monitor stock, and keep expiry dates in view.</p></div><div class="heading-meta"><span class="record-count">{{ medicines|length }} <small>of {{ total_count }} records</small></span>{% if current_user.role in ('admin', 'pharmacist') %}<a href="{{ url_for('main.create_medicine') }}" class="btn btn-primary"><span>＋</span> Add Medicine</a>{% endif %}</div></div>
+
+<section class="panel-card inventory-panel">
+  <form method="get" action="{{ url_for('main.medicines') }}" class="inventory-filters">
+    <label class="inventory-search"><span aria-hidden="true">⌕</span><input type="search" name="q" value="{{ search }}" placeholder="Search name, batch, manufacturer…" aria-label="Search medicine inventory" /></label>
+    <label class="select-wrap"><span class="sr-only">Category</span><select name="category" class="form-control"><option value="">All Categories</option>{% for cat in categories %}<option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>{{ cat }}</option>{% endfor %}</select></label>
+    <label class="select-wrap"><span class="sr-only">Stock or expiry status</span><select name="status" class="form-control"><option value="">All Statuses</option><option value="low" {% if selected_status == 'low' %}selected{% endif %}>Low / Out of Stock</option><option value="out_of_stock" {% if selected_status == 'out_of_stock' %}selected{% endif %}>Out of Stock</option><option value="normal" {% if selected_status == 'normal' %}selected{% endif %}>Normal Stock</option><option value="expiring" {% if selected_status == 'expiring' %}selected{% endif %}>Expiring Soon / Expired</option><option value="expired" {% if selected_status == 'expired' %}selected{% endif %}>Expired Only</option></select></label>
+    <button type="submit" class="btn btn-filter">Filter <span aria-hidden="true">⌕</span></button>
+    {% if search or selected_category or selected_status %}<a href="{{ url_for('main.medicines') }}" class="btn btn-outline">Clear</a>{% endif %}
+  </form>
+
+  {% if medicines %}<div class="table-wrap inventory-table-wrap"><table class="data-table inventory-table"><thead><tr><th>Medicine</th><th>Batch &amp; category</th><th>Quantity</th><th>Price / unit</th><th>Stock status</th><th>Expiry date</th>{% if current_user.role in ('admin', 'pharmacist') %}<th>Quick adjust</th><th>Actions</th>{% endif %}</tr></thead><tbody>
+    {% for med in medicines %}<tr>
+      <td><div class="medicine-cell"><span class="medicine-symbol {% if med.stock_status == 'out_of_stock' %}symbol-red{% elif med.stock_status == 'low' %}symbol-amber{% else %}symbol-teal{% endif %}">✚</span><span><strong>{{ med.name }}</strong><small>{{ med.manufacturer or 'Medicine record' }}</small></span></div></td>
+      <td><strong>{{ med.batch_number }}</strong><small class="cell-subline">{{ med.category }}</small></td>
+      <td><strong class="quantity-value">{{ med.quantity }}</strong><small>{{ med.unit }}</small></td>
+      <td><strong>₹{{ '%.2f'|format(med.get('price', 0)|float) }}</strong></td>
+      <td>{% if med.stock_status == 'out_of_stock' %}<span class="badge badge-danger">Out of stock</span>{% elif med.stock_status == 'low' %}<span class="badge badge-warning">Low stock</span>{% else %}<span class="badge badge-success">In stock</span>{% endif %}</td>
+      <td><strong>{{ med.expiry_date }}</strong>{% if med.expiry_status == 'expired' %}<small class="expiry-subline is-expired">Expired</small>{% elif med.expiry_status == 'expiring_soon' %}<small class="expiry-subline">{{ med.days_to_expiry }} days left</small>{% endif %}</td>
+      {% if current_user.role in ('admin', 'pharmacist') %}<td><div class="stock-actions"><form method="post" action="{{ url_for('main.adjust_stock', medicine_id=med.medicine_id) }}"><input type="hidden" name="delta" value="-1" /><button type="submit" class="mini-action" aria-label="Dispense one {{ med.name }}">−1</button></form><form method="post" action="{{ url_for('main.adjust_stock', medicine_id=med.medicine_id) }}"><input type="hidden" name="delta" value="10" /><button type="submit" class="mini-action mini-add" aria-label="Restock ten {{ med.name }}">+10</button></form></div></td>
+      <td><div class="row-actions"><a href="{{ url_for('main.edit_medicine', medicine_id=med.medicine_id) }}" class="icon-action" aria-label="Edit {{ med.name }}" title="Edit">✎</a>{% if current_user.role == 'admin' %}<form method="post" action="{{ url_for('main.delete_medicine', medicine_id=med.medicine_id) }}" data-confirm="Delete {{ med.name }} from inventory?"><button type="submit" class="icon-action icon-delete" aria-label="Delete {{ med.name }}" title="Delete">⌫</button></form>{% endif %}</div></td>{% endif %}
+    </tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state inventory-empty"><span class="empty-icon">⌕</span><strong>No matching medicines</strong><span>{% if search or selected_category or selected_status %}Try changing your search or filters.{% else %}There are no medicine records yet.{% endif %}</span>{% if current_user.role in ('admin', 'pharmacist') %}<a href="{{ url_for('main.create_medicine') }}" class="btn btn-primary">＋ Add a medicine</a>{% endif %}</div>{% endif %}
+</section>
+<p class="privacy-note"><span aria-hidden="true">▣</span> Medicine and batch records shown here come from your configured MediStock store.</p>
+{% endblock %}

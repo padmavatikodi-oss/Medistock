@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}User Management{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>User &amp; Role Management</h1>
+    <p class="page-subtitle">Control role-based access permissions across administrators, pharmacists, and staff</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Full Name</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Current Role</th>
+          <th>Created (UTC)</th>
+          <th>Update Role</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td><strong>{{ user.full_name }}</strong></td>
+          <td>{{ user.username }}</td>
+          <td>{{ user.email }}</td>
+          <td><span class="badge badge-info">{{ user.role }}</span></td>
+          <td>{{ user.created_at }}</td>
+          <td>
+            <form method="post" action="{{ url_for('main.manage_users') }}" class="stock-controls" style="margin: 0;">
+              <input type="hidden" name="user_id" value="{{ user.user_id }}" />
+              <select name="role" class="form-control" style="padding: 0.25rem 0.5rem; font-size: 0.84rem;">
+                {% for role in valid_roles %}
+                <option value="{{ role }}" {% if user.role == role %}selected{% endif %}>{{ role }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-sm btn-primary">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

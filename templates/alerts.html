@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Stock Alerts{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Automated Stock Alerts</h1>
+    <p class="page-subtitle">
+      Notification Channel: <strong>{{ 'Amazon SNS (Email)' if sns_enabled else 'Local Alert Log (SNS Disabled)' }}</strong>
+    </p>
+  </div>
+  <div class="header-actions">
+    {% if current_user.role in ('admin', 'pharmacist') %}
+    <form method="post" action="{{ url_for('main.scan_alerts') }}" style="margin: 0;">
+      <button type="submit" class="btn btn-warning">Scan Inventory &amp; Notify Now</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Current Medicines Below Threshold ({{ low_stock_items|length }})</h2>
+  </div>
+  {% if low_stock_items %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Medicine</th>
+          <th>Batch</th>
+          <th>Quantity</th>
+          <th>Threshold</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for med in low_stock_items %}
+        <tr>
+          <td><strong>{{ med.name }}</strong></td>
+          <td>{{ med.batch_number }}</td>
+          <td>{{ med.quantity }} {{ med.unit }}</td>
+          <td>{{ med.threshold }} {{ med.unit }}</td>
+          <td>
+            {% if med.stock_status == 'out_of_stock' %}
+              <span class="badge badge-danger">Out of Stock</span>
+            {% else %}
+              <span class="badge badge-warning">Low Stock</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">No medicines are currently below their threshold.</div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Notification History</h2>
+  </div>
+  {% if alerts %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp (UTC)</th>
+          <th>Medicine</th>
+          <th>Batch</th>
+          <th>Qty / Threshold</th>
+          <th>Channel</th>
+          <th>Delivery Status</th>
+          <th>Triggered By</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for alert in alerts %}
+        <tr>
+          <td>{{ alert.created_at }}</td>
+          <td><strong>{{ alert.medicine_name }}</strong></td>
+          <td>{{ alert.batch_number }}</td>
+          <td>{{ alert.quantity }} / {{ alert.threshold }}</td>
+          <td><span class="badge badge-info">{{ alert.channel }}</span></td>
+          <td>{{ alert.status }}</td>
+          <td>{{ alert.triggered_by }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">No alerts logged yet. Alerts are automatically created when stock falls below threshold.</div>
+  {% endif %}
+</section>
+{% endblock %}

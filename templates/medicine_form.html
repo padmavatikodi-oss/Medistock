@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Medicine' if mode == 'edit' else 'Add Medicine' }}{% endblock %}
+
+{% block content %}
+<div class="page-heading-row"><div><span class="eyebrow eyebrow-dark">INVENTORY RECORD</span><h1>{{ 'Edit Medicine' if mode == 'edit' else 'Add Medicine' }}</h1><p class="page-subtitle">{{ 'Update the batch information below.' if mode == 'edit' else 'Add a medicine batch to your inventory.' }}</p></div><a href="{{ url_for('main.medicines') }}" class="btn btn-outline">← Back to inventory</a></div>
+<div class="form-page-layout"><section class="panel-card medicine-form-card"><div class="form-section-heading"><span class="form-section-icon">✚</span><div><h2>Medicine details</h2><p>Fields marked with * are required.</p></div></div>
+  <form method="post" class="medicine-form">
+    <div class="form-grid">
+      <div class="form-group"><label for="name">Medicine Name <span>*</span></label><input id="name" name="name" type="text" class="form-control" value="{{ medicine.get('name', '') }}" placeholder="e.g. Amoxicillin 500mg" required /></div>
+      <div class="form-group"><label for="category">Category <span>*</span></label><input id="category" name="category" type="text" class="form-control" placeholder="e.g. Antibiotic, Analgesic" value="{{ medicine.get('category', '') }}" required /></div>
+      <div class="form-group"><label for="batch_number">Batch Number <span>*</span></label><input id="batch_number" name="batch_number" type="text" class="form-control" value="{{ medicine.get('batch_number', '') }}" placeholder="Enter batch ID" required /></div>
+      <div class="form-group"><label for="unit">Unit</label><input id="unit" name="unit" type="text" class="form-control" placeholder="Tablets, vials, bottles…" value="{{ medicine.get('unit', 'Units') }}" /></div>
+      <div class="form-group"><label for="quantity">Current Quantity <span>*</span></label><input id="quantity" name="quantity" type="number" min="0" class="form-control" value="{{ medicine.get('quantity', 0) }}" required /></div>
+      <div class="form-group"><label for="threshold">Low-Stock Threshold <span>*</span></label><input id="threshold" name="threshold" type="number" min="0" class="form-control" value="{{ medicine.get('threshold', 20) }}" required /><small>Receive an alert when stock falls below this value.</small></div>
+      <div class="form-group"><label for="price">Price per Unit (₹) <span>*</span></label><input id="price" name="price" type="number" min="0" step="0.01" class="form-control" value="{{ medicine.get('price', '0.00') }}" placeholder="0.00" required /></div>
+      <div class="form-group"><label for="expiry_date">Expiry Date <span>*</span></label><input id="expiry_date" name="expiry_date" type="date" class="form-control" value="{{ medicine.get('expiry_date', '') }}" required /></div>
+      <div class="form-group"><label for="manufacturer">Manufacturer</label><input id="manufacturer" name="manufacturer" type="text" class="form-control" value="{{ medicine.get('manufacturer', '') }}" placeholder="Manufacturer name" /></div>
+      <div class="form-group form-span"><label for="supplier">Supplier</label><input id="supplier" name="supplier" type="text" class="form-control" value="{{ medicine.get('supplier', '') }}" placeholder="Supplier name" /></div>
+    </div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary"><span>{{ '✓' if mode == 'edit' else '＋' }}</span> {{ 'Save Changes' if mode == 'edit' else 'Add to Inventory' }}</button><a href="{{ url_for('main.medicines') }}" class="btn btn-outline">Cancel</a></div>
+  </form>
+</section><aside class="form-tip-card"><span class="tip-spark">✦</span><span class="eyebrow">A LITTLE REMINDER</span><h3>Good records help protect good care.</h3><p>Double-check the batch number and expiry date against the medicine packaging before saving.</p><div class="tip-art" aria-hidden="true"><span>✚</span><i></i><b></b></div></aside></div>
+{% endblock %}

@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+{% set overlap_count = low_stock_items|selectattr('expiry_status', 'equalto', 'expired')|list|length %}
+{% set healthy_count = stats.total_medicines - stats.low_stock_count - stats.expired_count + overlap_count %}
+{% set low_only_count = stats.low_stock_count - overlap_count %}
+{% set healthy_pct = ((healthy_count / stats.total_medicines * 100)|round|int) if stats.total_medicines else 0 %}
+{% set low_only_pct = ((low_only_count / stats.total_medicines * 100)|round|int) if stats.total_medicines else 0 %}
+<div class="page-heading-row"><div><span class="eyebrow eyebrow-dark">OVERVIEW</span><h1><span data-greeting>Good day</span>, {{ current_user.full_name.split(' ')[0] }} <span class="wave">✦</span></h1><p class="page-subtitle">Inventory Dashboard <span aria-hidden="true">·</span> Here’s the latest on your medicine inventory.</p></div><div class="heading-meta"><span class="date-chip"><span aria-hidden="true">◷</span><span data-live-clock>Today</span></span>{% if current_user.role in ('admin', 'pharmacist') %}<a href="{{ url_for('main.create_medicine') }}" class="btn btn-primary"><span>＋</span> Add Medicine</a>{% endif %}</div></div>
+
+<section class="welcome-banner">
+  <div class="welcome-copy"><span class="banner-kicker">YOUR INVENTORY, AT A GLANCE</span><h2>Small details make<br />a healthier difference.</h2><p>Keep your team prepared with a clear view of stock and expiry.</p><a href="{{ url_for('main.medicines') }}" class="banner-link">Explore inventory <span aria-hidden="true">→</span></a></div>
+  <div class="welcome-illustration" aria-hidden="true"><div class="welcome-circle"></div><div class="welcome-cross">+</div><div class="welcome-bottle"><i></i><b></b></div><div class="welcome-pill"></div><span class="spark spark-a">✦</span><span class="spark spark-b">✧</span></div>
+</section>
+
+<section class="stats-grid" aria-label="Inventory summary">
+  <article class="stat-card stat-blue" style="background:linear-gradient(125deg,#0876cf,#18b8eb);color:#fff"><div class="stat-top"><span class="stat-icon">▤</span><span class="stat-trend">IN INVENTORY</span></div><div class="stat-label">Total Medicines</div><div class="stat-value">{{ stats.total_medicines }}</div><div class="stat-foot">Tracked medicine records</div></article>
+  <article class="stat-card stat-teal" style="background:linear-gradient(125deg,#00a58f,#13c9ae);color:#fff"><div class="stat-top"><span class="stat-icon">✚</span><span class="stat-trend">AVAILABLE</span></div><div class="stat-label">Available Stock</div><div class="stat-value">{{ stats.total_units }}</div><div class="stat-foot">Total units across inventory</div></article>
+  <article class="stat-card stat-amber" style="background:linear-gradient(125deg,#e58a00,#ffb326);color:#fff"><div class="stat-top"><span class="stat-icon">⌁</span><span class="stat-trend">NEEDS ATTENTION</span></div><div class="stat-label">Low Stock</div><div class="stat-value">{{ stats.low_stock_count }}</div><div class="stat-foot">At or below the threshold</div></article>
+  <article class="stat-card stat-red" style="background:linear-gradient(125deg,#e94458,#ff7180);color:#fff"><div class="stat-top"><span class="stat-icon">◷</span><span class="stat-trend">CHECK BATCHES</span></div><div class="stat-label">Expired Medicines</div><div class="stat-value">{{ stats.expired_count }}</div><div class="stat-foot">Review before dispensing</div></article>
+</section>
+
+<div class="dashboard-grid">
+  <section class="panel-card distribution-card">
+    <div class="panel-heading"><div><span class="eyebrow eyebrow-dark">STOCK HEALTH</span><h2>Inventory distribution</h2></div><a href="{{ url_for('main.medicines') }}" class="text-link">View inventory <span>→</span></a></div>
+    <div class="distribution-body"><div class="donut-chart" style="--healthy-pct: {{ healthy_pct }}%; --low-pct: {{ low_only_pct }}%;"><div class="donut-center"><strong>{{ stats.total_medicines }}</strong><span>medicines</span></div></div><div class="legend"><div><i class="legend-dot dot-teal"></i><span>Available</span><strong>{{ healthy_count }}</strong></div><div><i class="legend-dot dot-amber"></i><span>Low stock</span><strong>{{ low_only_count }}</strong></div><div><i class="legend-dot dot-red"></i><span>Expired</span><strong>{{ stats.expired_count }}</strong></div></div></div>
+    <div class="distribution-note"><span class="note-check">✓</span><span>Categories are counted from current stock and expiry records.</span></div>
+  </section>
+
+  <section class="panel-card quick-card"><div class="panel-heading"><div><span class="eyebrow eyebrow-dark">QUICK ACCESS</span><h2>What would you like to do?</h2></div></div>
+    <div class="quick-links"><a href="{{ url_for('main.medicines') }}" class="quick-link"><span class="quick-icon icon-blue">▤</span><span><strong>Browse inventory</strong><small>Search and review medicine records</small></span><b>→</b></a>
+      {% if current_user.role in ('admin', 'pharmacist') %}<a href="{{ url_for('main.create_medicine') }}" class="quick-link"><span class="quick-icon icon-teal">＋</span><span><strong>Add a medicine</strong><small>Record a new batch or supply</small></span><b>→</b></a>{% endif %}
+      <a href="{{ url_for('main.alerts') }}" class="quick-link"><span class="quick-icon icon-amber">♧</span><span><strong>Review smart alerts</strong><small>Check low stock and alert history</small></span><b>→</b></a>
+    </div>
+    {% if current_user.role in ('admin', 'pharmacist') %}<form method="post" action="{{ url_for('main.scan_alerts') }}" class="scan-card"><span class="scan-icon">✦</span><div><strong>Run an inventory scan</strong><small>Check all current medicines against thresholds.</small></div><button type="submit" class="btn btn-scan" aria-label="Run stock alert scan">Scan <span>→</span></button></form>{% endif %}
+  </section>
+</div>
+
+<div class="dashboard-grid lower-grid">
+  <section class="panel-card"><div class="panel-heading"><div><span class="eyebrow eyebrow-dark">NEEDS ATTENTION</span><h2>Low stock medicines <span class="count-pill">{{ low_stock_items|length }}</span></h2></div><a href="{{ url_for('main.medicines', status='low') }}" class="text-link">See all <span>→</span></a></div>
+    {% if low_stock_items %}<div class="compact-list">{% for med in low_stock_items[:5] %}<a href="{{ url_for('main.medicines', q=med.name) }}" class="medicine-row"><span class="medicine-symbol symbol-amber">✚</span><span class="medicine-main"><strong>{{ med.name }}</strong><small>Batch {{ med.batch_number }}</small></span><span class="medicine-quantity"><strong>{{ med.quantity }}</strong><small>/ {{ med.threshold }} {{ med.unit }}</small></span><span class="badge {% if med.stock_status == 'out_of_stock' %}badge-danger{% else %}badge-warning{% endif %}">{{ 'Out of stock' if med.stock_status == 'out_of_stock' else 'Low stock' }}</span></a>{% endfor %}</div>{% else %}<div class="empty-state"><span class="empty-icon">✓</span><strong>Everything looks steady</strong><span>No medicines are below their stock thresholds.</span></div>{% endif %}
+  </section>
+  <section class="panel-card"><div class="panel-heading"><div><span class="eyebrow eyebrow-dark">EXPIRY WATCH</span><h2>Upcoming &amp; expired batches <span class="count-pill">{{ expiring_items|length }}</span></h2></div><a href="{{ url_for('main.medicines', status='expiring') }}" class="text-link">See all <span>→</span></a></div>
+    {% if expiring_items %}<div class="compact-list">{% for med in expiring_items[:5] %}<a href="{{ url_for('main.medicines', q=med.name) }}" class="medicine-row"><span class="medicine-symbol {% if med.expiry_status == 'expired' %}symbol-red{% else %}symbol-amber{% endif %}">◷</span><span class="medicine-main"><strong>{{ med.name }}</strong><small>Batch {{ med.batch_number }}</small></span><span class="expiry-date">{{ med.expiry_date }}</span><span class="badge {% if med.expiry_status == 'expired' %}badge-danger{% else %}badge-warning{% endif %}">{{ 'Expired' if med.expiry_status == 'expired' else (med.days_to_expiry|string + ' days') }}</span></a>{% endfor %}</div>{% else %}<div class="empty-state"><span class="empty-icon">✓</span><strong>No urgent expiry notices</strong><span>No expired or near-expiry batches in this watch window.</span></div>{% endif %}
+  </section>
+</div>
+
+<section class="panel-card recent-panel"><div class="panel-heading"><div><span class="eyebrow eyebrow-dark">LATEST UPDATES</span><h2>Recent stock alerts</h2></div><a href="{{ url_for('main.alerts') }}" class="text-link">Alert history <span>→</span></a></div>
+  {% if recent_alerts %}<div class="table-wrap"><table class="data-table"><thead><tr><th>Medicine</th><th>Batch</th><th>Quantity / threshold</th><th>Channel</th><th>Delivery</th><th>Time (UTC)</th></tr></thead><tbody>{% for alert in recent_alerts %}<tr><td><strong>{{ alert.medicine_name }}</strong></td><td>{{ alert.batch_number }}</td><td>{{ alert.quantity }} / {{ alert.threshold }}</td><td><span class="badge badge-info">{{ alert.channel }}</span></td><td>{{ alert.status }}</td><td>{{ alert.created_at }}</td></tr>{% endfor %}</tbody></table></div>{% else %}<div class="empty-state"><span class="empty-icon">♧</span><strong>No alerts recorded yet</strong><span>Alerts will appear here when a medicine is below its threshold.</span></div>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Inventory Reports{% endblock %}
+
+{% block content %}
+<div class="page-heading-row"><div><span class="eyebrow eyebrow-dark">INVENTORY ANALYTICS</span><h1>Reports</h1><p class="page-subtitle">A current summary calculated from the saved medicine records.</p></div><a href="{{ url_for('main.export_report') }}" class="btn btn-primary"><span>↓</span> Download CSV</a></div>
+
+<section class="report-stats-grid" aria-label="Inventory report summary">
+  <article class="report-stat"><span class="report-stat-icon icon-blue">▤</span><span class="report-stat-label">Medicine records</span><strong>{{ summary.medicine_count }}</strong><small>Distinct inventory batches</small></article>
+  <article class="report-stat"><span class="report-stat-icon icon-teal">✚</span><span class="report-stat-label">Units in stock</span><strong>{{ summary.total_units }}</strong><small>Across all saved batches</small></article>
+  <article class="report-stat"><span class="report-stat-icon icon-amber">♧</span><span class="report-stat-label">Low stock</span><strong>{{ summary.low_stock_count }}</strong><small>At or below threshold</small></article>
+  <article class="report-stat"><span class="report-stat-icon icon-red">◷</span><span class="report-stat-label">Expiry watch</span><strong>{{ summary.expiring_count }}</strong><small>{{ summary.expired_count }} expired, including near-expiry</small></article>
+  <article class="report-stat report-value-stat"><span class="report-stat-icon icon-teal">₹</span><span class="report-stat-label">Stock value</span><strong>₹{{ '%.2f'|format(summary.inventory_value|float) }}</strong><small>Quantity × saved unit price</small></article>
+</section>
+
+<section class="panel-card report-table-card">
+  <div class="panel-heading"><div><span class="eyebrow eyebrow-dark">CURRENT RECORDS</span><h2>Inventory value by batch</h2></div><span class="record-count">{{ medicines|length }} <small>records</small></span></div>
+  {% if medicines %}<div class="table-wrap"><table class="data-table report-table"><thead><tr><th>Medicine</th><th>Batch</th><th>Quantity</th><th>Unit price</th><th>Stock value</th><th>Expiry</th><th>Status</th></tr></thead><tbody>
+    {% for med in medicines %}<tr>
+      <td><strong>{{ med.name }}</strong><small>{{ med.category }}</small></td>
+      <td>{{ med.batch_number }}</td>
+      <td>{{ med.quantity }} {{ med.unit }}</td>
+      <td>₹{{ '%.2f'|format(med.get('price', 0)|float) }}</td>
+      <td><strong>₹{{ '%.2f'|format((med.get('price', 0)|float) * (med.quantity|int)) }}</strong></td>
+      <td>{{ med.expiry_date }}</td>
+      <td>{% if med.stock_status == 'out_of_stock' %}<span class="badge badge-danger">Out of stock</span>{% elif med.stock_status == 'low' %}<span class="badge badge-warning">Low stock</span>{% else %}<span class="badge badge-success">In stock</span>{% endif %}{% if med.expiry_status == 'expired' %}<small class="expiry-subline is-expired">Expired</small>{% elif med.expiry_status == 'expiring_soon' %}<small class="expiry-subline">Expiring soon</small>{% endif %}</td>
+    </tr>{% endfor %}
+  </tbody></table></div>
+  {% else %}<div class="empty-state"><span class="empty-icon">▥</span><strong>No inventory to report</strong><span>Add medicine records to see stock and value summaries.</span>{% if current_user.role in ('admin', 'pharmacist') %}<a href="{{ url_for('main.create_medicine') }}" class="btn btn-primary">＋ Add medicine</a>{% endif %}</div>{% endif %}
+</section>
+<p class="privacy-note">Older records without a saved unit price are counted as ₹0.00 until you edit and add their price.</p>
+{% endblock %}

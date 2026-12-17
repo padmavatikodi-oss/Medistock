@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="page-heading-row"><div><span class="eyebrow eyebrow-dark">ACCOUNT SETTINGS</span><h1>My Profile</h1><p class="page-subtitle">Update the name and email shown in your MediStock account.</p></div></div>
+<div class="profile-page-grid">
+  <section class="panel-card profile-summary-card">
+    <span class="avatar avatar-profile">{{ (profile_user.get('full_name') or current_user.username)[0]|upper }}</span>
+    <h2>{{ profile_user.get('full_name') or current_user.username }}</h2>
+    <p class="muted">{{ current_user.role|title }}</p>
+    <dl class="profile-details">
+      <div><dt>Username</dt><dd>{{ current_user.username }}</dd></div>
+      <div><dt>Role</dt><dd><span class="badge badge-info">{{ current_user.role|title }}</span></dd></div>
+      <div><dt>Member since</dt><dd>{{ current_user.created_at[:10] if current_user.created_at else '—' }}</dd></div>
+    </dl>
+  </section>
+  <section class="panel-card profile-edit-card">
+    <div class="panel-heading"><div><span class="eyebrow eyebrow-dark">PERSONAL DETAILS</span><h2>Edit profile</h2></div><span class="form-section-icon">◉</span></div>
+    <form method="post" class="profile-edit-form">
+      <div class="form-group"><label for="full_name">Full name</label><input id="full_name" name="full_name" type="text" class="form-control" maxlength="100" value="{{ profile_user.get('full_name', '') }}" autocomplete="name" required /></div>
+      <div class="form-group"><label for="email">Email address</label><input id="email" name="email" type="email" class="form-control" maxlength="254" value="{{ profile_user.get('email', '') }}" autocomplete="email" required /></div>
+      <p class="privacy-note">Your username, password, and account role are managed separately and will not change here.</p>
+      <div class="form-actions"><button type="submit" class="btn btn-primary">Save profile</button><a href="{{ url_for('main.dashboard') }}" class="btn btn-outline">Cancel</a></div>
+    </form>
+  </section>
+</div>
+{% endblock %}
