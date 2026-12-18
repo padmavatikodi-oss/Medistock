@@ -1,0 +1,152 @@
+{
+  "users": [
+    {
+      "user_id": "c43a0737-1a03-4d98-ab04-2e0e4a9ef3e7",
+      "username": "medistock_user",
+      "full_name": "padhu",
+      "email": "padmavatikodi@gmail.com",
+      "role": "admin",
+      "password_hash": "scrypt:32768:8:1$xmOHn8bnJAahLurQ$0d475170f7b1f42798981c8c99cd51c45356db134c02e70f0f11a9fda7c27ae4517a82a81b0185b91638243fc66e5bd3313d53e35a212ad80c8bfa592aeccdec",
+      "created_at": "2026-12-15T13:51:19Z"
+    },
+    {
+      "user_id": "59b4d6df-a404-4f43-a25c-256ee31dba48",
+      "username": "thoshitha_user",
+      "full_name": "thoshitha",
+      "email": "chillakuruthoshitha@gmail.com",
+      "role": "staff",
+      "password_hash": "scrypt:32768:8:1$xAANdbVxuqEs25F8$d4f757d24485738633dc10e986100063d92740a7df47b651555a0c91a0bdad4341d30bd095849dbffa42e4f1378bbc796563f2b24a2259e79df239c0db11b10f",
+      "created_at": "2026-12-15T14:29:29Z"
+    }
+  ],
+  "medicines": [
+    {
+      "medicine_id": "0b54b49f-02a7-4c38-9eeb-be07c42eedd1",
+      "name": "paracetamol",
+      "category": "Analagesic&Antipyretic",
+      "batch_number": "01",
+      "manufacturer": "",
+      "supplier": "Medpulse distributors",
+      "unit": "50",
+      "quantity": 30,
+      "threshold": 20,
+      "price": 20.0,
+      "expiry_date": "2027-01-12",
+      "created_at": "2026-12-17T04:30:11Z",
+      "updated_at": "2026-12-17T04:30:11Z",
+      "updated_by": "medistock_user"
+    },
+    {
+      "medicine_id": "af26a4fb-3095-4e4e-b27e-1d6f88914535",
+      "name": "cetirizine",
+      "category": "Antihistamine",
+      "batch_number": "02",
+      "manufacturer": "20/11/2026",
+      "supplier": "apollo pharma",
+      "unit": "30",
+      "quantity": 30,
+      "threshold": 22,
+      "price": 40.0,
+      "expiry_date": "2026-12-26",
+      "created_at": "2026-12-17T04:48:38Z",
+      "updated_at": "2026-12-17T06:13:36Z",
+      "updated_by": "medistock_user"
+    },
+    {
+      "medicine_id": "853dc384-ba3b-43e5-88be-c8e72f94e629",
+      "name": "ORS",
+      "category": "oral rehydration solution",
+      "batch_number": "03",
+      "manufacturer": "20/11/2026",
+      "supplier": "apollo pharma",
+      "unit": "60",
+      "quantity": 40,
+      "threshold": 40,
+      "price": 10.0,
+      "expiry_date": "2027-01-07",
+      "created_at": "2026-12-17T04:50:47Z",
+      "updated_at": "2026-12-17T06:13:34Z",
+      "updated_by": "medistock_user"
+    }
+  ],
+  "alerts": [
+    {
+      "alert_id": "58e37091-ebd8-43f1-9307-832db1ab0eb4",
+      "medicine_id": "4d687ae7-7309-4ac3-8bc4-1f2295f1a12a",
+      "medicine_name": "paracetamol",
+      "batch_number": "01",
+      "quantity": 10,
+      "threshold": 20,
+      "channel": "local",
+      "status": "logged_locally",
+      "message": "LOW STOCK NOTIFICATION - MediStock\nMedicine: paracetamol\nCategory: fever\nBatch Number: 01\nCurrent Quantity: 10 50\nDefined Threshold: 20 50\nExpiry Date: 2026-12-31\nUpdated By: medistock_user\nAction Required: Please restock immediately.",
+      "triggered_by": "medistock_user",
+      "created_at": "2026-12-15T14:26:20Z"
+    },
+    {
+      "alert_id": "240a48b3-f4c7-4028-98c8-4c2ad7e16f69",
+      "medicine_id": "af26a4fb-3095-4e4e-b27e-1d6f88914535",
+      "medicine_name": "cetirizine",
+      "batch_number": "02",
+      "quantity": 10,
+      "threshold": 22,
+      "channel": "local",
+      "status": "logged_locally",
+      "message": "LOW STOCK NOTIFICATION - MediStock\nMedicine: cetirizine\nCategory: Antihistamine\nBatch Number: 02\nCurrent Quantity: 10 30\nDefined Threshold: 22 30\nExpiry Date: 2026-12-26\nUpdated By: medistock_user\nAction Required: Please restock immediately.",
+      "triggered_by": "medistock_user",
+      "created_at": "2026-12-17T04:48:38Z"
+    },
+    {
+      "alert_id": "195049f6-f0c1-49ba-9b14-14da2e0409ca",
+      "medicine_id": "853dc384-ba3b-43e5-88be-c8e72f94e629",
+      "medicine_name": "ORS",
+      "batch_number": "03",
+      "quantity": 30,
+      "threshold": 40,
+      "channel": "local",
+      "status": "logged_locally",
+      "message": "LOW STOCK NOTIFICATION - MediStock\nMedicine: ORS\nCategory: oral rehydration solution\nBatch Number: 03\nCurrent Quantity: 30 60\nDefined Threshold: 40 60\nExpiry Date: 2027-01-07\nUpdated By: medistock_user\nAction Required: Please restock immediately.",
+      "triggered_by": "medistock_user",
+      "created_at": "2026-12-17T04:50:47Z"
+    },
+    {
+      "alert_id": "0e4d7b4c-162e-4c0a-a304-16b198e9ad6d",
+      "medicine_id": "af26a4fb-3095-4e4e-b27e-1d6f88914535",
+      "medicine_name": "cetirizine",
+      "batch_number": "02",
+      "quantity": 10,
+      "threshold": 22,
+      "channel": "local",
+      "status": "logged_locally",
+      "message": "LOW STOCK NOTIFICATION - MediStock\nMedicine: cetirizine\nCategory: Antihistamine\nBatch Number: 02\nCurrent Quantity: 10 30\nDefined Threshold: 22 30\nExpiry Date: 2026-12-26\nUpdated By: medistock_user\nAction Required: Please restock immediately.",
+      "triggered_by": "medistock_user",
+      "created_at": "2026-12-17T04:53:27Z"
+    },
+    {
+      "alert_id": "f0df9201-6fcd-4380-b8b8-0a9ec42436ee",
+      "medicine_id": "853dc384-ba3b-43e5-88be-c8e72f94e629",
+      "medicine_name": "ORS",
+      "batch_number": "03",
+      "quantity": 30,
+      "threshold": 40,
+      "channel": "local",
+      "status": "logged_locally",
+      "message": "LOW STOCK NOTIFICATION - MediStock\nMedicine: ORS\nCategory: oral rehydration solution\nBatch Number: 03\nCurrent Quantity: 30 60\nDefined Threshold: 40 60\nExpiry Date: 2027-01-07\nUpdated By: medistock_user\nAction Required: Please restock immediately.",
+      "triggered_by": "medistock_user",
+      "created_at": "2026-12-17T04:53:27Z"
+    },
+    {
+      "alert_id": "a6dee88b-4690-4824-9c5d-ba8060f51594",
+      "medicine_id": "af26a4fb-3095-4e4e-b27e-1d6f88914535",
+      "medicine_name": "cetirizine",
+      "batch_number": "02",
+      "quantity": 20,
+      "threshold": 22,
+      "channel": "local",
+      "status": "logged_locally",
+      "message": "LOW STOCK NOTIFICATION - MediStock\nMedicine: cetirizine\nCategory: Antihistamine\nBatch Number: 02\nCurrent Quantity: 20 30\nDefined Threshold: 22 30\nExpiry Date: 2026-12-26\nUpdated By: medistock_user\nAction Required: Please restock immediately.",
+      "triggered_by": "medistock_user",
+      "created_at": "2026-12-17T06:13:26Z"
+    }
+  ]
+}

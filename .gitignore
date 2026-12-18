@@ -1,6 +1,7 @@
-__pycache__/
-*.py[cod]
-.env
-data/
+﻿venv/
 .venv/
-venv/
+__pycache__/
+*.pyc
+.env
+.aws/
+instance/
